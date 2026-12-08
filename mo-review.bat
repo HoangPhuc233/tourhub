@@ -19,7 +19,7 @@ start "TourHub API (dong cua so nay de tat)" cmd /k ".venv\Scripts\python -m uvi
 
 for /l %%i in (1,1,30) do (
     curl -s -o nul http://localhost:8001/health && goto open
-    "%SystemRoot%\System32	imeout.exe" /t 1 /nobreak >nul
+    "%SystemRoot%\System32\timeout.exe" /t 1 /nobreak >nul
 )
 echo API khong khoi dong duoc. Xem loi trong cua so "TourHub API".
 pause
