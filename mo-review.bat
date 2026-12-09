@@ -30,4 +30,14 @@ pause
 exit /b 1
 
 :open
-start "" "%URL%"
+rem Neu may co Node.js thi mo giao dien web, khong thi mo trang API
+where npm >nul 2>nul || (start "" "%URL%" & exit /b 0)
+cd /d "%~dp0web"
+if not exist "node_modules" call npm install --no-fund --no-audit
+curl -s -o nul http://localhost:5173 || start "TourHub Web (dong cua so nay de tat)" cmd /k "npm run dev"
+for /l %%i in (1,1,30) do (
+    curl -s -o nul http://localhost:5173 && goto openweb
+    "%SystemRoot%\System32\timeout.exe" /t 1 /nobreak >nul
+)
+:openweb
+start "" "http://localhost:5173"

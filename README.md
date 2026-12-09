@@ -24,7 +24,11 @@ thiết kế sẵn để tích hợp hệ thống khuyến mãi TourPromo.
 
 ## Review nhanh trên Windows
 Bấm đúp `mo-review.bat`: cập nhật database SQLite, tạo dữ liệu mẫu (tài khoản mẫu ghi trong
-`tour-api/app/seed.py`), chạy API ở cổng 8001 và mở http://localhost:8001/docs.
+`tour-api/app/seed.py`), chạy API ở cổng 8001, rồi chạy giao diện web ở http://localhost:5173
+(nếu máy có Node.js; không có thì mở trang API http://localhost:8001/docs).
+
+Giao diện web: danh sách tour (lọc theo tỉnh), chi tiết tour, đăng ký/đăng nhập, đặt tour
+(nhiều hành khách, báo giá trực tiếp, mã giảm giá), đơn của tôi (xem, huỷ).
 Trên /docs bấm **Authorize**, nhập email vào ô username để thử các API cần đăng nhập.
 
 ## Chạy
