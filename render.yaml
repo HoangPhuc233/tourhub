@@ -1,0 +1,51 @@
+# Render Blueprint: tạo 2 service (gói miễn phí) từ 2 repo GitHub.
+# Database dùng Neon (Postgres miễn phí, không hết hạn): dán connection string khi Render hỏi.
+
+envVarGroups:
+  - name: tour-shared
+    envVars:
+      - key: PROMO_INTERNAL_KEY # TourHub gửi khoá này khi gọi TourPromo
+        generateValue: true
+
+services:
+  - type: web
+    name: tourpromo
+    runtime: docker
+    repo: https://github.com/HoangPhuc233/tourpromo
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - fromGroup: tour-shared # TourPromo đọc PROMO_INTERNAL_KEY như INTERNAL_API_KEY
+      - key: ADMIN_API_KEY # khoá đăng nhập trang nhân viên, xem trong dashboard Render
+        generateValue: true
+      - key: SENTRY_DSN
+        sync: false
+
+  - type: web
+    name: tourhub
+    runtime: docker
+    repo: https://github.com/HoangPhuc233/tourhub
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - fromGroup: tour-shared
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PROMO_MODE
+        value: http
+      - key: PROMO_BASE_URL # URL TourPromo + /api, ví dụ https://tourpromo-xxxx.onrender.com/api
+        sync: false
+      - key: SEED_ADMIN_PASSWORD # mật khẩu admin@tourhub.vn, xem trong dashboard Render
+        generateValue: true
+      - key: SENTRY_DSN
+        sync: false
