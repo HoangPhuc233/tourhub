@@ -1,6 +1,15 @@
 from datetime import date
 
-from sqlalchemy import BigInteger, CheckConstraint, Date, ForeignKey, Integer, String, Text
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    Date,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin
@@ -19,6 +28,7 @@ class Booking(TimestampMixin, Base):
         CheckConstraint("total_vnd = subtotal_vnd - discount_vnd", name="total_matches"),
         CheckConstraint(f"status IN {BOOKING_STATUSES}", name="status"),
         CheckConstraint(f"promo_status IN {PROMO_STATUSES}", name="promo_status"),
+        UniqueConstraint("user_id", "idempotency_key", name="uq_bookings_user_idempotency"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -36,6 +46,8 @@ class Booking(TimestampMixin, Base):
     contact_name: Mapped[str] = mapped_column(String(120))
     contact_phone: Mapped[str] = mapped_column(String(20))
     note: Mapped[str] = mapped_column(Text, default="")
+    # Gửi lại cùng Idempotency-Key (bấm "Đặt" 2 lần) trả về đơn cũ, không tạo đơn mới.
+    idempotency_key: Mapped[str | None] = mapped_column(String(64))
 
     travelers_list: Mapped[list["BookingTraveler"]] = relationship(
         back_populates="booking", cascade="all, delete-orphan"

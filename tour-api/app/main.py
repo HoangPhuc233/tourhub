@@ -1,9 +1,17 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
-from app.api import admin, auth, health, tours
+from app.api import admin, auth, bookings, health, tours
+from app.services.booking import BookingError
 
-app = FastAPI(title="TourHub API", version="0.2.0")
+app = FastAPI(title="TourHub API", version="0.3.0")
 app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(tours.router)
+app.include_router(bookings.router)
 app.include_router(admin.router)
+
+
+@app.exception_handler(BookingError)
+def booking_error_handler(_: Request, exc: BookingError) -> JSONResponse:
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})

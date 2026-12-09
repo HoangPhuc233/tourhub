@@ -4,9 +4,12 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
+from app.clients.promo import PromoClient, build_promo_client
+from app.config import get_settings
 from app.core.security import decode_access_token
 from app.db import get_db
 from app.models import User
+from app.services.booking import BookingService
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
@@ -35,3 +38,16 @@ def require_admin(user: CurrentUser) -> User:
 
 
 AdminUser = Annotated[User, Depends(require_admin)]
+
+
+def get_promo_client() -> PromoClient:
+    return build_promo_client(get_settings())
+
+
+def get_booking_service(
+    db: DbSession, promo: Annotated[PromoClient, Depends(get_promo_client)]
+) -> BookingService:
+    return BookingService(db, promo)
+
+
+BookingSvc = Annotated[BookingService, Depends(get_booking_service)]

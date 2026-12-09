@@ -11,10 +11,14 @@ thiết kế sẵn để tích hợp hệ thống khuyến mãi TourPromo.
 - `web/` — React + Vite + TypeScript
 - `docker-compose.yml` — Postgres + API
 
-## API hiện có (tuần 2)
+## API hiện có (tuần 3)
 - `POST /auth/register`, `POST /auth/login` (JWT), `GET /auth/me`
 - `GET /tours`, `GET /tours/{slug}` — chỉ tour đã xuất bản, chỉ lịch khởi hành sắp tới
-- `GET /admin/users` — chỉ admin
+- `POST /bookings/quote`, `POST /bookings` (header `Idempotency-Key` tuỳ chọn), `GET /bookings`,
+  `GET/PATCH /bookings/{id}`, `POST /bookings/{id}/cancel` — chỉ chủ đơn; huỷ đơn trả lại chỗ
+- Admin: `/admin/users`, `/admin/tours` (tạo, sửa, xuất bản), `/admin/tours/{id}/departures`,
+  `/admin/departures/{id}`, `/admin/bookings`, `/admin/bookings/{id}/confirm`
+- Khoá chỗ bằng `SELECT ... FOR UPDATE` trên Postgres (SQLite bỏ qua lệnh khoá này)
 - Database: 9 bảng (users, tours, tour_images, itinerary_days, departures, guide_assignments,
   bookings, booking_travelers, tour_reviews), migration `alembic/versions/0001_create_core_tables.py`
 
