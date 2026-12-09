@@ -11,7 +11,7 @@ from app.db import get_db
 from app.models import User
 from app.services.booking import BookingService
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
 
 DbSession = Annotated[Session, Depends(get_db)]
 

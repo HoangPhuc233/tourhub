@@ -1,0 +1,21 @@
+name: Uptime
+
+# Mỗi giờ kiểm tra website thật. Hỏng thì workflow báo đỏ và GitHub gửi email cho chủ repo.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: TourPromo
+        run: curl -fsS --retry 6 --retry-delay 20 --retry-all-errors --max-time 60 https://tourpromo.onrender.com/api/health
+      - name: TourHub
+        run: curl -fsS --retry 6 --retry-delay 20 --retry-all-errors --max-time 60 https://tourhub-8gp0.onrender.com/api/health
+      - name: TourHub goi duoc TourPromo
+        run: curl -fsS --retry 3 --retry-delay 15 --retry-all-errors --max-time 60 https://tourhub-8gp0.onrender.com/api/health/promo

@@ -62,6 +62,18 @@ def demo_users() -> list[tuple[str, str, str, str]]:
     return users
 
 
+def demo_departures(price_vnd: int, today: date) -> list[Departure]:
+    return [
+        Departure(
+            start_date=today + timedelta(days=14 * week),
+            price_vnd=price_vnd,
+            capacity=20,
+            seats_booked=0,
+        )
+        for week in (1, 2, 3)
+    ]
+
+
 def seed() -> None:
     with SessionLocal() as db:
         for email, password, name, role in demo_users():
@@ -77,7 +89,11 @@ def seed() -> None:
 
         today = date.today()
         for data in TOURS:
-            if db.scalar(select(Tour).where(Tour.slug == data["slug"])):
+            existing = db.scalar(select(Tour).where(Tour.slug == data["slug"]))
+            if existing:
+                # Bản demo chạy lâu ngày: hết lịch khởi hành thì thêm đợt mới để vẫn đặt thử được.
+                if not any(d.start_date > today for d in existing.departures):
+                    existing.departures.extend(demo_departures(existing.base_price_vnd, today))
                 continue
             tour = Tour(
                 slug=data["slug"],
@@ -93,15 +109,7 @@ def seed() -> None:
             tour.itinerary = [
                 ItineraryDay(day_number=i, title=title) for i, title in enumerate(data["days"], 1)
             ]
-            tour.departures = [
-                Departure(
-                    start_date=today + timedelta(days=14 * week),
-                    price_vnd=data["base_price_vnd"],
-                    capacity=20,
-                    seats_booked=0,
-                )
-                for week in (1, 2, 3)
-            ]
+            tour.departures = demo_departures(data["base_price_vnd"], today)
             db.add(tour)
         db.commit()
     print("Đã tạo dữ liệu mẫu.")

@@ -1,5 +1,7 @@
 # TourHub (Travel Tour v2)
 
+**Demo: https://tourhub-8gp0.onrender.com** (gói miễn phí, lần mở đầu chờ khoảng 1 phút) · API: https://tourhub-8gp0.onrender.com/api/docs
+
 Bản viết lại của website đặt tour SevenTour (PHP + MySQL, project nhóm) bằng FastAPI + PostgreSQL + React,
 thiết kế sẵn để tích hợp hệ thống khuyến mãi TourPromo.
 
