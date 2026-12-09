@@ -11,6 +11,18 @@ thiết kế sẵn để tích hợp hệ thống khuyến mãi TourPromo.
 - `web/` — React + Vite + TypeScript
 - `docker-compose.yml` — Postgres + API
 
+## API hiện có (tuần 2)
+- `POST /auth/register`, `POST /auth/login` (JWT), `GET /auth/me`
+- `GET /tours`, `GET /tours/{slug}` — chỉ tour đã xuất bản, chỉ lịch khởi hành sắp tới
+- `GET /admin/users` — chỉ admin
+- Database: 9 bảng (users, tours, tour_images, itinerary_days, departures, guide_assignments,
+  bookings, booking_travelers, tour_reviews), migration `alembic/versions/0001_create_core_tables.py`
+
+## Review nhanh trên Windows
+Bấm đúp `mo-review.bat`: cập nhật database SQLite, tạo dữ liệu mẫu (tài khoản mẫu ghi trong
+`tour-api/app/seed.py`), chạy API ở cổng 8001 và mở http://localhost:8001/docs.
+Trên /docs bấm **Authorize**, nhập email vào ô username để thử các API cần đăng nhập.
+
 ## Chạy
 ```bash
 docker compose up --build          # API tại http://localhost:8000/health

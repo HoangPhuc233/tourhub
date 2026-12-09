@@ -11,6 +11,9 @@ class Settings(BaseSettings):
     promo_mode: Literal["noop", "http"] = "noop"
     promo_base_url: str = "http://localhost:8100"
     promo_timeout_seconds: float = 2.0
+    # Chỉ dùng khi phát triển. Môi trường thật phải đặt JWT_SECRET riêng.
+    jwt_secret: str = "dev-only-change-me-0123456789abcdef"
+    jwt_expire_minutes: int = 60
 
 
 @lru_cache

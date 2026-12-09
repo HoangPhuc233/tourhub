@@ -1,7 +1,20 @@
-"""ORM models. Các bảng (users, tours, departures, bookings...) được thêm từ tuần 2."""
+"""Import mọi model ở đây để Alembic thấy đủ bảng trong Base.metadata."""
 
-from sqlalchemy.orm import DeclarativeBase
+from app.models.base import Base
+from app.models.booking import Booking, BookingTraveler
+from app.models.review import TourReview
+from app.models.tour import Departure, GuideAssignment, ItineraryDay, Tour, TourImage
+from app.models.user import User
 
-
-class Base(DeclarativeBase):
-    pass
+__all__ = [
+    "Base",
+    "Booking",
+    "BookingTraveler",
+    "Departure",
+    "GuideAssignment",
+    "ItineraryDay",
+    "Tour",
+    "TourImage",
+    "TourReview",
+    "User",
+]
