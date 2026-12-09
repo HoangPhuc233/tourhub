@@ -1,14 +1,17 @@
 """Tạo dữ liệu mẫu để review trên /docs. Chạy: python -m app.seed
 
-Tài khoản mẫu (chỉ dùng khi phát triển):
+Tài khoản mẫu khi phát triển:
   admin@tourhub.vn / admin12345
   khach@tourhub.vn / khach12345
+Production: tài khoản khách mẫu vẫn tạo (để người xem demo đặt thử); admin chỉ tạo khi có
+SEED_ADMIN_PASSWORD, và dùng mật khẩu đó thay cho mật khẩu mẫu.
 """
 
 from datetime import date, timedelta
 
 from sqlalchemy import select
 
+from app.config import get_settings
 from app.core.security import hash_password
 from app.db import SessionLocal
 from app.models import Departure, ItineraryDay, Tour, TourImage, User
@@ -49,9 +52,19 @@ TOURS = [
 ]
 
 
+def demo_users() -> list[tuple[str, str, str, str]]:
+    settings = get_settings()
+    if settings.environment != "production":
+        return USERS
+    users = [u for u in USERS if u[3] != "admin"]
+    if settings.seed_admin_password:
+        users.append(("admin@tourhub.vn", settings.seed_admin_password, "Quản trị viên", "admin"))
+    return users
+
+
 def seed() -> None:
     with SessionLocal() as db:
-        for email, password, name, role in USERS:
+        for email, password, name, role in demo_users():
             if not db.scalar(select(User).where(User.email == email)):
                 db.add(
                     User(

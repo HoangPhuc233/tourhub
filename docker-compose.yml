@@ -1,3 +1,4 @@
+# Chạy thử giống production trên máy: docker compose up --build  → http://localhost:8000
 services:
   db:
     image: postgres:16
@@ -5,8 +6,6 @@ services:
       POSTGRES_USER: tourhub
       POSTGRES_PASSWORD: tourhub
       POSTGRES_DB: tourhub
-    ports:
-      - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -14,10 +13,10 @@ services:
       interval: 5s
       retries: 10
 
-  api:
-    build: ./tour-api
+  app:
+    build: .
     environment:
-      DATABASE_URL: postgresql+psycopg://tourhub:tourhub@db:5432/tourhub
+      DATABASE_URL: postgresql://tourhub:tourhub@db:5432/tourhub
       PROMO_MODE: noop
     ports:
       - "8000:8000"

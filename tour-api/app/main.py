@@ -2,9 +2,11 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.api import admin, auth, bookings, health, tours
+from app.observability import setup_observability
 from app.services.booking import BookingError
 
-app = FastAPI(title="TourHub API", version="0.3.0")
+app = FastAPI(title="TourHub API", version="0.4.0")
+setup_observability(app, "tourhub")
 app.include_router(health.router)
 app.include_router(auth.router)
 app.include_router(tours.router)

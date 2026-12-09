@@ -46,3 +46,20 @@ python -m venv .venv && .venv/Scripts/activate   # Linux/macOS: source .venv/bin
 pip install -r requirements-dev.txt
 ruff check . && pytest -q
 ```
+
+## Deploy
+`Dockerfile` ở thư mục gốc build giao diện React và API vào một image (API ở `/api`, giao diện ở `/`).
+Chạy thử giống production (cần Docker): `docker compose up --build` rồi mở http://localhost:8000.
+
+Biến môi trường khi deploy:
+| Biến | Ý nghĩa |
+|---|---|
+| `ENVIRONMENT=production` | Bắt buộc khoá riêng; service không chạy nếu còn khoá mặc định |
+| `DATABASE_URL` | Postgres (chấp nhận dạng `postgres://...`) |
+| `JWT_SECRET` | Chuỗi ngẫu nhiên ≥ 32 ký tự |
+| `PROMO_MODE=http`, `PROMO_BASE_URL`, `PROMO_INTERNAL_KEY` | Nối với TourPromo |
+| `SEED_ADMIN_PASSWORD` | Không bắt buộc. Có thì tạo tài khoản admin với mật khẩu này |
+| `SENTRY_DSN` | Không bắt buộc. Có thì lỗi được gửi về Sentry và báo qua email |
+
+Theo dõi: mỗi request ghi một dòng log JSON (có `request_id`, thời gian xử lý);
+`/api/health` trả 503 khi mất kết nối database để nền tảng tự khởi động lại.
