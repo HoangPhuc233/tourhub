@@ -15,7 +15,14 @@ echo Dang cap nhat thu vien, database va du lieu mau...
 ".venv\Scripts\alembic" upgrade head || (echo Loi khi cap nhat database. & pause & exit /b 1)
 ".venv\Scripts\python" -m app.seed
 
-rem Neu API da chay thi chi mo trinh duyet
+rem Neu co thu muc tourpromo ben canh thi chay kem service khuyen mai o cong 8100
+set "PROMO_MODE=noop"
+if exist "%~dp0..\tourpromo\.venv\Scripts\python.exe" (
+    set "PROMO_MODE=http"
+    curl -s -o nul http://localhost:8100/health || start "TourPromo (dong cua so nay de tat)" /d "%~dp0..\tourpromo" cmd /k "set DATABASE_URL=sqlite:///./dev.db&& .venv\Scripts\alembic upgrade head && .venv\Scripts\python -m app.seed && .venv\Scripts\python -m uvicorn app.main:app --reload --port 8100"
+)
+
+rem Neu API da chay thi chi mo trinh duyet (khoi dong lai API neu muon doi PROMO_MODE)
 curl -s -o nul http://localhost:8001/health && goto open
 
 echo Dang khoi dong TourHub API o cong 8001...

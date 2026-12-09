@@ -88,6 +88,7 @@ def test_quote_with_promo(client, promo, departure, customer):
         "total_vnd": 3_600_000,
         "promo_code": "SALE10",
         "promo_status": "applied",
+        "campaign_name": None,
         "message": None,
     }
 
@@ -192,3 +193,18 @@ def test_owner_can_edit_pending_only(client, db, promo, departure, customer):
 
 def test_booking_requires_login(client, departure):
     assert client.post("/bookings", json=booking_body(departure.id)).status_code == 401
+
+
+def test_rejected_redeem_books_at_full_price(client, promo, departure, customer):
+    from app.clients.promo import PromoRejectedError
+
+    def reject(request):
+        raise PromoRejectedError("Mã đã hết lượt sử dụng")
+
+    promo.redeem = reject
+    r = client.post(
+        "/bookings", json=booking_body(departure.id, promo_code="SALE10"), headers=customer
+    )
+    assert r.status_code == 201
+    assert r.json()["promo_status"] == "skipped"
+    assert r.json()["total_vnd"] == 4_000_000

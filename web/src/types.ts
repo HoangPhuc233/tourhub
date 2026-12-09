@@ -39,6 +39,7 @@ export interface Quote {
   total_vnd: number;
   promo_code: string | null;
   promo_status: "none" | "applied" | "skipped";
+  campaign_name: string | null;
   message: string | null;
 }
 

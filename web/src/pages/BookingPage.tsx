@@ -141,7 +141,7 @@ export default function BookingPage() {
             <dd>{formatVnd(quote.subtotal_vnd)}</dd>
             {quote.discount_vnd > 0 && (
               <>
-                <dt>Giảm giá ({quote.promo_code})</dt>
+                <dt>Giảm giá ({quote.campaign_name ?? quote.promo_code})</dt>
                 <dd>-{formatVnd(quote.discount_vnd)}</dd>
               </>
             )}
@@ -149,7 +149,9 @@ export default function BookingPage() {
             <dd className="total">{formatVnd(quote.total_vnd)}</dd>
           </dl>
         )}
-        {quote?.promo_status === "skipped" && <p className="warn">{quote.message}</p>}
+        {quote?.message && (
+          <p className={quote.promo_status === "applied" ? "success" : "warn"}>{quote.message}</p>
+        )}
       </section>
 
       {error && <p className="error">{error}</p>}

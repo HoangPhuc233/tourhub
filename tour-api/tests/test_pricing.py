@@ -1,7 +1,12 @@
 import pytest
 from pydantic import ValidationError
 
-from app.clients.promo import NoopPromoClient, PromoUnavailableError, build_promo_client
+from app.clients.promo import (
+    HttpPromoClient,
+    NoopPromoClient,
+    PromoUnavailableError,
+    build_promo_client,
+)
 from app.config import Settings
 from app.schemas.pricing import PromoQuote, QuoteRequest, QuoteResult
 from app.services.pricing import PricingService
@@ -88,5 +93,18 @@ def test_travelers_must_be_positive():
 
 def test_build_promo_client_modes():
     assert isinstance(build_promo_client(Settings(promo_mode="noop")), NoopPromoClient)
-    with pytest.raises(NotImplementedError):
-        build_promo_client(Settings(promo_mode="http"))
+    assert isinstance(build_promo_client(Settings(promo_mode="http")), HttpPromoClient)
+
+
+def test_auto_offer_applies_without_code():
+    client = FakePromoClient(PromoQuote(valid=True, discount_vnd=300_000, campaign_name="Đặt sớm"))
+    result = PricingService(client).quote(make_request(promo_code=None))
+    assert result.promo_status == "applied"
+    assert result.campaign_name == "Đặt sớm"
+    assert result.total_vnd == 4_700_000
+
+
+def test_promo_down_without_code_is_silent():
+    result = PricingService(FakePromoClient(fail=True)).quote(make_request(promo_code=None))
+    assert result.promo_status == "none"
+    assert result.message is None

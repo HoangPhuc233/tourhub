@@ -7,7 +7,7 @@ from datetime import date
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.clients.promo import PromoClient, PromoUnavailableError
+from app.clients.promo import PromoClient, PromoRejectedError, PromoUnavailableError
 from app.models import Booking, BookingTraveler, Departure, User
 from app.schemas.booking import BookingCreate, BookingUpdate, QuoteIn
 from app.schemas.pricing import QuoteRequest, QuoteResult, RedeemRequest
@@ -57,6 +57,7 @@ class BookingService:
                 travelers=travelers,
                 subtotal_vnd=departure.price_vnd * travelers,
                 promo_code=code,
+                departure_date=departure.start_date,
             )
         )
 
@@ -104,22 +105,26 @@ class BookingService:
         self.db.add(booking)
         self.db.flush()  # cần booking.id để gửi sang TourPromo
 
-        if quote.promo_status == "applied" and body.promo_code:
+        if quote.promo_status == "applied":
             try:
                 redeemed = self.promo.redeem(
                     RedeemRequest(
                         booking_id=booking.id,
                         user_id=user.id,
-                        promo_code=body.promo_code,
+                        tour_id=departure.tour_id,
+                        travelers=travelers,
                         subtotal_vnd=booking.subtotal_vnd,
+                        promo_code=body.promo_code,
+                        departure_date=departure.start_date,
                         idempotency_key=f"booking-{booking.code}",
                     )
                 )
                 booking.discount_vnd = min(redeemed.discount_vnd, booking.subtotal_vnd)
                 booking.total_vnd = booking.subtotal_vnd - booking.discount_vnd
                 booking.promo_redemption_id = redeemed.redemption_id
-            except PromoUnavailableError:
-                booking.promo_status = "skipped"
+            except (PromoUnavailableError, PromoRejectedError):
+                # Khuyến mãi lỗi hoặc vừa hết lượt: vẫn đặt được, tính giá gốc.
+                booking.promo_status = "skipped" if body.promo_code else "none"
 
         self.db.commit()
         self.db.refresh(booking)

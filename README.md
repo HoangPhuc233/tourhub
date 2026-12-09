@@ -6,8 +6,9 @@ thiết kế sẵn để tích hợp hệ thống khuyến mãi TourPromo.
 ## Cấu trúc
 - `tour-api/` — FastAPI, SQLAlchemy 2, Alembic
   - `app/schemas/pricing.py` — hợp đồng giá với TourPromo (tiền là số nguyên VND)
-  - `app/clients/promo.py` — `PromoClient`, `NoopPromoClient` (chọn bằng `PROMO_MODE`)
-  - `app/services/pricing.py` — tính giá, tự quay về giá gốc khi TourPromo lỗi
+  - `app/clients/promo.py` — `NoopPromoClient` hoặc `HttpPromoClient` gọi [TourPromo](https://github.com/HoangPhuc233/tourpromo)
+    (chọn bằng `PROMO_MODE=noop|http`, timeout 2 giây)
+  - `app/services/pricing.py` — luôn hỏi TourPromo (ưu đãi tự động + mã), tự quay về giá gốc khi TourPromo lỗi
 - `web/` — React + Vite + TypeScript
 - `docker-compose.yml` — Postgres + API
 
@@ -24,7 +25,8 @@ thiết kế sẵn để tích hợp hệ thống khuyến mãi TourPromo.
 
 ## Review nhanh trên Windows
 Bấm đúp `mo-review.bat`: cập nhật database SQLite, tạo dữ liệu mẫu (tài khoản mẫu ghi trong
-`tour-api/app/seed.py`), chạy API ở cổng 8001, rồi chạy giao diện web ở http://localhost:5173
+`tour-api/app/seed.py`), chạy TourPromo ở cổng 8100 (nếu có thư mục `../tourpromo`),
+chạy API ở cổng 8001, rồi chạy giao diện web ở http://localhost:5173
 (nếu máy có Node.js; không có thì mở trang API http://localhost:8001/docs).
 
 Giao diện web: danh sách tour (lọc theo tỉnh), chi tiết tour, đăng ký/đăng nhập, đặt tour
