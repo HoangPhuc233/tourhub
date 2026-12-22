@@ -5,6 +5,7 @@ import string
 from datetime import date
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.clients.promo import PromoClient, PromoRejectedError, PromoUnavailableError
@@ -41,6 +42,15 @@ class BookingService:
             raise BookingError(404, "Không tìm thấy lịch khởi hành")
         return departure
 
+    def _find_by_key(self, user_id: int, idempotency_key: str | None) -> Booking | None:
+        if not idempotency_key:
+            return None
+        return self.db.scalar(
+            select(Booking).where(
+                Booking.user_id == user_id, Booking.idempotency_key == idempotency_key
+            )
+        )
+
     @staticmethod
     def _check_bookable(departure: Departure, travelers: int) -> None:
         if departure.status != "open" or departure.start_date <= date.today():
@@ -70,17 +80,17 @@ class BookingService:
         return self._quote(user, departure, body.travelers, body.promo_code)
 
     def create(self, user: User, body: BookingCreate, idempotency_key: str | None) -> Booking:
-        if idempotency_key:
-            existing = self.db.scalar(
-                select(Booking).where(
-                    Booking.user_id == user.id, Booking.idempotency_key == idempotency_key
-                )
-            )
-            if existing:
-                return existing
+        user_id = user.id  # đọc trước: sau rollback, đối tượng user phải nạp lại
+        if existing := self._find_by_key(user_id, idempotency_key):
+            return existing
 
         travelers = len(body.travelers)
         departure = self._lock_departure(body.departure_id)
+        # Hỏi lại sau khi có khoá: request cùng key có thể vừa commit trong lúc mình chờ
+        # (và lấy mất chỗ cuối, khiến bước kiểm tra chỗ bên dưới trả 409 sai).
+        if existing := self._find_by_key(user_id, idempotency_key):
+            self.db.rollback()  # nhả khoá ngay
+            return existing
         self._check_bookable(departure, travelers)
         quote = self._quote(user, departure, travelers, body.promo_code)
 
@@ -103,7 +113,15 @@ class BookingService:
         )
         departure.seats_booked += travelers
         self.db.add(booking)
-        self.db.flush()  # cần booking.id để gửi sang TourPromo
+        try:
+            self.db.flush()  # cần booking.id để gửi sang TourPromo
+        except IntegrityError:
+            # Hai request cùng key nhưng khác lịch thì không chờ khoá của nhau;
+            # ràng buộc unique chặn request đến sau. Trả về đơn đã tạo.
+            self.db.rollback()
+            if existing := self._find_by_key(user_id, idempotency_key):
+                return existing
+            raise
 
         if quote.promo_status == "applied":
             try:
