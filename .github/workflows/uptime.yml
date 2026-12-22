@@ -1,9 +1,8 @@
 name: Uptime
 
-# Mỗi giờ kiểm tra website thật. Hỏng thì workflow báo đỏ và GitHub gửi email cho chủ repo.
+# Kiểm tra website thật, chỉ chạy khi bấm "Run workflow" trên GitHub.
+# Đã tắt lịch tự chạy: gói miễn phí của Render ngủ khi vắng khách nên hay báo đỏ và gửi email.
 on:
-  schedule:
-    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions: {}
