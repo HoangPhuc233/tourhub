@@ -1,5 +1,14 @@
 # TourHub (Travel Tour v2)
 
+**English summary.** A tour booking website rebuilt from a PHP/MySQL group project with FastAPI,
+PostgreSQL and React. Seats are locked with `SELECT ... FOR UPDATE` to prevent overbooking, retries
+with the same `Idempotency-Key` return the same booking, and pricing comes from a separate
+promotion service ([TourPromo](https://github.com/HoangPhuc233/tourpromo)) with a fallback to the
+base price. Concurrency tests on real PostgreSQL run in CI:
+[`test_concurrency_postgres.py`](tour-api/tests/test_concurrency_postgres.py)
+(200 parallel requests for 30 seats, and 20 parallel requests with one key).
+The rest of this README is in Vietnamese.
+
 **Demo: https://tourhub-8gp0.onrender.com** (gói miễn phí, lần mở đầu chờ khoảng 1 phút) · API: https://tourhub-8gp0.onrender.com/api/docs
 
 Bản viết lại của website đặt tour SevenTour (PHP + MySQL, project nhóm) bằng FastAPI + PostgreSQL + React,
@@ -47,6 +56,12 @@ cd tour-api
 python -m venv .venv && .venv/Scripts/activate   # Linux/macOS: source .venv/bin/activate
 pip install -r requirements-dev.txt
 ruff check . && pytest -q
+```
+
+Test chạy song song (khoá chỗ, gửi trùng) cần Postgres thật, dùng một database **trống để test**
+vì test sẽ xoá toàn bộ bảng; không đặt biến thì các test này được bỏ qua. CI luôn chạy chúng.
+```bash
+TEST_POSTGRES_URL=postgresql+psycopg://user:pass@localhost:5432/tourhub_test pytest -q -s tests/test_concurrency_postgres.py
 ```
 
 ## Deploy
