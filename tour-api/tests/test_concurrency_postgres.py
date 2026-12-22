@@ -13,11 +13,10 @@ from concurrent.futures import ThreadPoolExecutor
 import httpx
 import pytest
 import uvicorn
-from sqlalchemy import create_engine, func, select
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy import func, select
 
 from app.core.security import create_access_token
-from app.db import get_db
+from app.db import SessionLocal, engine, make_engine
 from app.main import app
 from app.models import Base, Booking, Departure
 from tests.conftest import make_user
@@ -29,17 +28,11 @@ pytestmark = pytest.mark.skipif(not URL, reason="cần TEST_POSTGRES_URL trỏ t
 
 @pytest.fixture
 def server():
-    # Cấu hình pool giống app/db.py để test đúng như khi chạy thật.
-    engine = create_engine(URL, pool_pre_ping=True)
-    Base.metadata.drop_all(engine)
-    Base.metadata.create_all(engine)
-    Session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
-
-    def override():
-        with Session() as session:
-            yield session
-
-    app.dependency_overrides[get_db] = override
+    # Dùng đúng get_db và cấu hình pool khi chạy thật, chỉ đổi database.
+    test_engine = make_engine(URL)
+    Base.metadata.drop_all(test_engine)
+    Base.metadata.create_all(test_engine)
+    SessionLocal.configure(bind=test_engine)
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
@@ -49,12 +42,12 @@ def server():
     while not srv.started:
         assert thread.is_alive(), "server không khởi động được"
         time.sleep(0.05)
-    yield f"http://127.0.0.1:{port}", Session
+    yield f"http://127.0.0.1:{port}", SessionLocal
     srv.should_exit = True
     thread.join(timeout=10)
-    app.dependency_overrides.clear()
-    Base.metadata.drop_all(engine)
-    engine.dispose()
+    SessionLocal.configure(bind=engine)
+    Base.metadata.drop_all(test_engine)
+    test_engine.dispose()
 
 
 def fire(base_url: str, requests: list[tuple[dict, dict]]) -> list[httpx.Response]:
